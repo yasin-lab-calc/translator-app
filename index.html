@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2b4bd8">
 <title>مترجم أحمد</title>
@@ -67,10 +68,33 @@ async function mm(q,sl,tl){if(sl==='auto')sl=/[\u0600-\u06FF]/.test(q)?'ar':'en'
 async function tr(q,sl,tl){if(sl===tl)return{text:q,det:sl};try{return await gtx(q,sl,tl)}catch(e){try{return await mm(q,sl,tl)}catch(e2){throw new Error('net')}}}
 /* speech */
 let voices=[];function loadV(){voices=speechSynthesis.getVoices()}if('speechSynthesis' in window){loadV();speechSynthesis.onvoiceschanged=loadV}
-function pick(lang){const p=L[lang].v;const c=voices.filter(v=>v.lang.replace('_','-')===p);const pre=c.find(v=>/enhanced|premium/i.test(v.name))||c[0]||voices.find(v=>v.lang.startsWith(lang));return pick.v=pre}
-function say(text,lang,rate){if(!('speechSynthesis' in window)){toast('الصوت مش متاح في المتصفح ده');return}
+function pick(lang){const p=L[lang].v;const c=voices.filter(v=>v.lang.replace('_','-')===p);const pre=c.find(v=>/enhanced|premium|siri/i.test(v.name))||c[0]||voices.find(v=>v.lang.startsWith(lang));return pick.v=pre}
+function localSay(text,lang,rate){if(!('speechSynthesis' in window)){toast('الصوت مش متاح في المتصفح ده');return}
  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=L[lang].v;const v=pick(lang);if(v)u.voice=v;u.rate=rate||0.95;speechSynthesis.speak(u)}
-function sayWords(text,lang){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();text.split(/\s+/).filter(Boolean).forEach(w=>{const u=new SpeechSynthesisUtterance(w);u.lang=L[lang].v;const v=pick(lang);if(v)u.voice=v;u.rate=.55;speechSynthesis.speak(u)})}
+const TTS=new Audio();let sayTok=0;
+function ttsUrl(t,lang,slow){return 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&total=1&idx=0&textlen='+t.length+'&tl='+lang+'&ttsspeed='+(slow?'0.5':'1')+'&q='+encodeURIComponent(t)}
+function ttsChunks(text){const parts=text.match(/[^.!?,;:\n]+[.!?,;:\n]*/g)||[text];const out=[];let cur='';
+ for(const p of parts){if((cur+p).length>180&&cur.trim()){out.push(cur);cur=p}else cur+=p}
+ if(cur.trim())out.push(cur);const fin=[];
+ for(const c of out){if(c.length<=180){fin.push(c);continue}for(let i=0;i<c.length;i+=180)fin.push(c.slice(i,i+180))}return fin}
+function stopSay(){sayTok++;try{TTS.pause()}catch(e){}if('speechSynthesis' in window)speechSynthesis.cancel()}
+function playQ(q,fallback){const tok=++sayTok;let i=0;
+ const step=()=>{if(tok!==sayTok)return;
+  if(i>=q.length)return;
+  const it=q[i++];
+  TTS.onerror=()=>{if(tok===sayTok)fallback()};
+  TTS.onended=()=>{if(tok===sayTok)step()};
+  TTS.src=ttsUrl(it.text,it.lang,it.slow);TTS.playbackRate=it.slow?1:(it.rate||1);
+  const p=TTS.play();if(p&&p.catch)p.catch(()=>{if(tok===sayTok)fallback()})};
+ step()}
+function say(text,lang,rate){text=(text||'').trim();if(!text)return;
+ if('speechSynthesis' in window)speechSynthesis.cancel();
+ const slow=rate&&rate<=0.5;
+ const q=ttsChunks(text).map(c=>({text:c,lang,slow,rate:slow?1:rate}));
+ playQ(q,()=>localSay(text,lang,rate))}
+function sayWords(text,lang){text=(text||'').trim();if(!text)return;
+ const ws=text.split(/\s+/).filter(Boolean).map(w=>({text:w,lang,slow:true,rate:1}));
+ playQ(ws,()=>{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();ws.forEach(it=>{const u=new SpeechSynthesisUtterance(it.text);u.lang=L[lang].v;const v=pick(lang);if(v)u.voice=v;u.rate=.55;speechSynthesis.speak(u)})})}
 /* data */
 function addHist(s,d,sl,tl){if(!s||!d)return;hist=hist.filter(h=>!(h.s===s&&h.sl===sl&&h.tl===tl));hist.unshift({s,d,sl,tl,t:Date.now()});hist=hist.slice(0,300);store.set('hist',hist)}
 function savePhrase(s,d,sl,tl){openSheet(`<h2 style="font-size:18px">احفظ في مجموعة</h2><div class="chips" style="justify-content:center">${groups.map(g=>`<button class="chip" onclick="doSave('${esc(g)}')">${esc(g)}</button>`).join('')}<button class="chip" onclick="newGroup()">+ مجموعة</button></div>`);
