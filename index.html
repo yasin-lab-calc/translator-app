@@ -14,7 +14,7 @@ html,body{height:100%}body{background:#fff6e5;color:#2a2350;direction:rtl;overfl
 .tab button{background:none;border:0;color:#9a93b8;font-size:11px;text-align:center;padding:2px 14px}
 .tab button b{display:block;font-size:22px;font-weight:400;line-height:1.2}
 .tab button:nth-child(1).on{color:#ff5d8f}.tab button:nth-child(2).on{color:#ff9a3c}.tab button:nth-child(3).on{color:#8a5cf6}.tab button:nth-child(4).on{color:#19b394}.tab button.on{font-weight:800}
-.langs{display:flex;align-items:center;gap:8px;margin:14px 14px 0}
+.langs{display:flex;align-items:flex-end;gap:8px;margin:14px 14px 0}.lc{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}.lc small{font-size:12px;font-weight:800;color:#8a5cf6;text-align:center}.lc select{width:100%}.sw{margin-bottom:1px}
 select{flex:1;border:0;border-radius:16px;padding:13px 8px;font-size:16px;font-weight:800;box-shadow:0 3px 10px #0002;color:#fff;text-align-last:center;appearance:none;-webkit-appearance:none;background:#8a5cf6}
 select.l-ar{background:linear-gradient(135deg,#19b394,#4fd6a8)}select.l-en{background:linear-gradient(135deg,#3b82f6,#6fc3ff)}select.l-de{background:linear-gradient(135deg,#ff7a45,#ffc23f)}
 .sw{width:42px;height:42px;border-radius:21px;background:#ff5d8f;color:#fff;border:0;font-size:19px;flex:none;box-shadow:0 3px 8px #ff5d8f66}
@@ -45,7 +45,7 @@ textarea{width:100%;border:0;outline:0;resize:none;font-size:20px;line-height:1.
 .prog{height:8px;background:#ffe3ee;border-radius:4px;margin:10px 14px;overflow:hidden;display:none}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff5d8f,#ffd23f)}
 .toast{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);background:#2a2350e8;color:#fff;border-radius:16px;padding:9px 18px;font-size:13px;display:none;z-index:20}
 img.pg{width:100%;border-radius:14px;max-height:260px;object-fit:contain;background:#fff3d6}
-.ltr{direction:ltr;text-align:left}
+.ltr{direction:ltr;text-align:left}.gw{background:#fff8e8;border-radius:12px;padding:6px 10px;text-align:center;box-shadow:0 2px 6px #ff9a3c33;border-bottom:3px solid #ff9a3c}
 </style></head><body><div id="app">
 <div class="top"><small>مترجم أحمد</small><h1 id="ttl">ترجمة</h1></div>
 <div class="main" id="main"></div>
@@ -57,7 +57,7 @@ const L={ar:{n:'العربية',v:'ar-SA',t:'ar',o:'ara'},en:{n:'English',v:'en-
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('tr_'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('tr_'+k,JSON.stringify(v))}catch(e){}}};
-let S={tab:0,src:store.get('src','ar'),dst:store.get('dst','de'),text:'',res:null,res2:null,grp:'الكل',q:'',pc:{src:'de',dst:'ar',text:'',tr:''}};
+let S={tab:0,src:store.get('src','ar'),dst:store.get('dst','de'),text:'',res:null,res2:null,grp:'الكل',q:'',pc:{src:'de',dst:'ar',text:'',tr:'',stage:'idle'}};
 let groups=store.get('groups',['تحية','شغل','سفر']),saved=store.get('saved',[]),hist=store.get('hist',[]);
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2200)}
 /* translation */
@@ -94,7 +94,7 @@ function render(){const T=['ترجمة','تصوير','جملي المحفوظة'
  [vTr,vCam,vSaved,vHist][S.tab]()}
 function go(i){S.tab=i;speechSynthesis&&speechSynthesis.cancel();render()}
 function vTr(){const o=Object.keys(L).find(k=>k!==S.src&&k!==S.dst);
- $('main').innerHTML=`<div class="langs"><select id="ls" onchange="setL('src',this.value)">${opts(S.src)}</select><button class="sw" onclick="swap()">⇄</button><select id="ld" onchange="setL('dst',this.value)">${opts(S.dst)}</select></div>
+ $('main').innerHTML=`<div class="langs"><div class="lc"><small>من</small><select id="ls" onchange="setL('src',this.value)">${opts(S.src)}</select></div><button class="sw" onclick="swap()">⇄</button><div class="lc"><small>إلى</small><select id="ld" onchange="setL('dst',this.value)">${opts(S.dst)}</select></div></div>
  <div class="card"><textarea id="inp" dir="auto" placeholder="اكتب أو الصق نص هنا" oninput="onType()">${esc(S.text)}</textarea>
  <div class="row"><button class="b p" onclick="doTr(true)">ترجم</button><button class="b" onclick="mic()">إملاء</button><button class="b" onclick="say($('inp').value,S.src)">نطق</button><button class="b" onclick="paste()">لصق</button><button class="b" onclick="clr()">مسح</button></div></div>
  <div class="card c1" id="res" style="display:none"><div class="out" id="o1" dir="auto"></div><div class="row"><button class="b p" onclick="say(S.res,S.dst)">نطق</button><button class="b" onclick="say(S.res,S.dst,.45)">بطيء ×½</button><button class="b" onclick="sayWords(S.res,S.dst)">كلمة كلمة</button><button class="b" onclick="savePhrase(S.text,S.res,S.src,S.dst)">☆ حفظ</button><button class="b" onclick="copy(S.res)">نسخ</button><button class="b" onclick="share(S.res)">مشاركة</button></div><div class="pron" id="pr"></div></div>
@@ -119,22 +119,117 @@ function mic(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;
  const r=new R();r.lang=L[S.src].v;r.onresult=e=>{S.text=e.results[0][0].transcript;vTr();doTr(true)};r.onerror=()=>toast('الإملاء وقف');r.start();toast('اتكلم دلوقتي...')}
 /* camera */
 function vCam(){const P=S.pc;
- $('main').innerHTML=`<div class="langs"><select onchange="S.pc.src=this.value">${opts(P.src)}</select><button class="sw" onclick="[P=S.pc].forEach(p=>{[p.src,p.dst]=[p.dst,p.src]});vCam()">⇄</button><select onchange="S.pc.dst=this.value">${opts(P.dst)}</select></div>
- <div class="card c3"><div class="row" style="margin:0"><label class="b go big" style="display:inline-flex;align-items:center">◉ تصوير<input type="file" accept="image/*" capture="environment" hidden onchange="ocr(this.files[0])"></label><label class="b big" style="display:inline-flex;align-items:center">معرض<input type="file" accept="image/*" hidden onchange="ocr(this.files[0])"></label></div>
- <div class="pron">اختار لغة الصفحة (من) ولغة الترجمة (إلى) قبل التصوير.</div></div>
- <div class="prog" id="prog"><i id="pbar"></i></div><div id="camres">${P.text?camHtml():'<div class="hint">صوّر صفحة من الكتاب أو اختار صورة. القراءة بتحتاج إنترنت أول مرة.</div>'}</div>`}
-function camHtml(){const P=S.pc;return `<div class="card">${P.img?`<img class="pg" src="${P.img}">`:''}<div class="pron">دوس على أي كلمة تسمعها وتترجمها</div><div class="words ${P.src==='ar'?'rtl':''}" dir="${P.src==='ar'?'rtl':'ltr'}">${P.text.split(/(\s+)/).map(w=>/^\s+$/.test(w)||!w?(w.includes('\n')?'<br>':' '):`<span class="w" onclick="wordSheet(this.textContent,'${P.src}','${P.dst}')">${esc(w)}</span>`).join('')}</div>
- <div class="row"><button class="b p" onclick="say(S.pc.text,S.pc.src,.8)">نطق الصفحة</button><button class="b" onclick="say(S.pc.text,S.pc.src,.45)">بطيء ×½</button><button class="b" onclick="pageTr()">ترجمة الصفحة كلها</button><button class="b" onclick="copy(S.pc.text)">نسخ النص</button></div></div>
- <div class="card c1" id="pgtr" style="${S.pc.tr?'':'display:none'}"><div class="out" dir="auto" style="font-size:18px">${esc(S.pc.tr||'')}</div><div class="row"><button class="b" onclick="say(S.pc.tr,S.pc.dst)">نطق</button><button class="b" onclick="copy(S.pc.tr)">نسخ</button></div></div>`}
+ const head=`<div class="langs"><div class="lc"><small>من</small><select onchange="S.pc.src=this.value">${opts(P.src)}</select></div><button class="sw" onclick="camSwap()">⇄</button><div class="lc"><small>إلى</small><select onchange="S.pc.dst=this.value">${opts(P.dst)}</select></div></div>`;
+ if(P.stage==='pics'){vPics(head);return}
+ if(P.stage==='crop'){$('main').innerHTML=head+`<div class="card c3"><div class="pron" style="margin:0 0 8px;font-size:13px;color:#2a2350"><b>اضبط الإطار على الكلام المطبوع بس</b> (من غير الرسومات والحواف). اسحب الأركان أو الإطار.</div><div id="cwrap" style="position:relative;touch-action:none;user-select:none;-webkit-user-select:none"></div>
+  <div class="row"><button class="b go big" onclick="readCrop()">اقرأ الكلام</button><button class="b p big" onclick="picsRun()">تعرّف على الرسومات</button><button class="b" onclick="rotImg()">تدوير ⟳</button><button class="b" onclick="P_full()">الصورة كلها</button><button class="b dl" onclick="camReset()">إلغاء</button></div></div>`;mountCrop();return}
+ if(P.stage==='reading'){$('main').innerHTML=head+`<div class="card c3"><div class="hint" style="margin:14px">بقرأ النص... <span id="rdmsg"></span></div></div><div class="prog" id="prog" style="display:block"><i id="pbar"></i></div>`;return}
+ if(P.stage==='result'){$('main').innerHTML=head+`<div class="card c3">${P.warn?`<div style="background:#fff0d6;color:#a35a00;border-radius:12px;padding:10px;font-size:14px;line-height:1.7;margin-bottom:10px"><b>الصورة مش واضحة، قرّب وصوّر تاني.</b><br>${P.warn}</div>`:''}
+  <div class="pron" style="margin:0 0 6px;color:#2a2350;font-size:13px"><b>النص المقروء</b> (صحّحه أو اكتبه بإيدك قبل الترجمة):</div>
+  <textarea id="camtxt" dir="ltr" style="direction:ltr;text-align:left;background:#fff8e8;border-radius:12px;padding:10px;min-height:110px;font-size:18px" placeholder="اكتب أو الصق النص الألماني هنا" oninput="P_edit()">${esc(P.text||'')}</textarea>
+  <div class="row"><button class="b go big" onclick="camTr()">ترجم النص</button><button class="b p" onclick="say($('camtxt').value,S.pc.src,.8)">نطق</button><button class="b sl" onclick="say($('camtxt').value,S.pc.src,.45)">بطيء ×½</button></div>
+  <div class="row"><button class="b" onclick="P_recrop()">قص تاني</button><button class="b" onclick="camReset()">صورة جديدة</button></div></div>
+  <div id="camwords"></div><div id="pgtr"></div>`;if(P.tr)showCamTr();return}
+ $('main').innerHTML=head+`<div class="card c3"><div class="row" style="margin:0"><label class="b go big" style="display:inline-flex;align-items:center">◉ تصوير<input type="file" accept="image/*" capture="environment" hidden onchange="camPick(this.files[0]);this.value=''"></label><label class="b big" style="display:inline-flex;align-items:center">معرض<input type="file" accept="image/*" hidden onchange="camPick(this.files[0]);this.value=''"></label><button class="b big" onclick="P_manual()">اكتب نص</button></div>
+ <div class="pron">صوّر الصفحة، واضبط الإطار على الكلام المطبوع، وهقرأه. لو القراءة ضعيفة تقدر تكتب أو تصحح النص بنفسك.</div></div><div class="hint">الأحسن: صورة مستقيمة، إضاءة كويسة، وقرّب على الجملة أو الفقرة (مش الصفحة كلها).</div>`}
+function camSwap(){const p=S.pc;[p.src,p.dst]=[p.dst,p.src];vCam()}
+function camReset(){Object.assign(S.pc,{stage:'idle',text:'',tr:'',base:null,warn:''});vCam()}
+function P_manual(){Object.assign(S.pc,{stage:'result',text:'',tr:'',warn:''});vCam()}
+function P_edit(){S.pc.text=$('camtxt').value;S.pc.tr=''}
+function P_recrop(){S.pc.stage='crop';vCam()}
+function P_full(){S.pc.cr={x:0,y:0,w:1,h:1};mountCrop()}
+async function camPick(f){if(!f)return;const P=S.pc;try{const bmp=await createImageBitmap(f,{imageOrientation:'from-image'});P.bmp=bmp;P.rot=0;makeBase();P.cr={x:.06,y:.06,w:.88,h:.88};P.stage='crop';P.tr='';P.text='';P.warn='';vCam()}catch(e){toast('مقدرتش أفتح الصورة')}}
+function makeBase(){const P=S.pc,b=P.bmp;const r=P.rot%2===1;let W=r?b.height:b.width,H=r?b.width:b.height;const sc=Math.min(1,2600/Math.max(W,H));const c=document.createElement('canvas');c.width=Math.round(W*sc);c.height=Math.round(H*sc);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.translate(c.width/2,c.height/2);g.rotate(P.rot*Math.PI/2);const dw=b.width*sc,dh=b.height*sc;g.drawImage(b,-dw/2,-dh/2,dw,dh);P.base=c}
+function rotImg(){const P=S.pc;P.rot=(P.rot+1)%4;makeBase();P.cr={x:.06,y:.06,w:.88,h:.88};vCam()}
+function mountCrop(){const P=S.pc,w=$('cwrap');if(!w)return;const c=P.base;c.style.cssText='width:min(100%,'+(58*c.width/c.height).toFixed(1)+'vh);height:auto;display:block;border-radius:10px;margin:0 auto';w.innerHTML='';w.appendChild(c);
+ const box=document.createElement('div');box.id='cbox';box.style.cssText='position:absolute;border:3px solid #ff5d8f;box-shadow:0 0 0 2000px #2a235066;border-radius:4px;cursor:move';
+ ['tl','tr','bl','br'].forEach(k=>{const h=document.createElement('div');h.dataset.h=k;h.style.cssText='position:absolute;width:30px;height:30px;background:#ff5d8f;border:3px solid #fff;border-radius:15px;'+(k[0]==='t'?'top:-16px;':'bottom:-16px;')+(k[1]==='l'?'left:-16px;':'right:-16px;');box.appendChild(h)});w.appendChild(box);
+ const place=()=>{const r=P.cr,cb=c.getBoundingClientRect(),wb=w.getBoundingClientRect(),cw=cb.width,ch=cb.height,ox=cb.left-wb.left,oy=cb.top-wb.top;box.style.left=(ox+r.x*cw)+'px';box.style.top=(oy+r.y*ch)+'px';box.style.width=(r.w*cw)+'px';box.style.height=(r.h*ch)+'px'};
+ requestAnimationFrame(place);let drag=null;
+ box.addEventListener('pointerdown',e=>{e.preventDefault();box.setPointerCapture(e.pointerId);drag={h:e.target.dataset.h||'mv',x:e.clientX,y:e.clientY,r:{...P.cr}}});
+ box.addEventListener('pointermove',e=>{if(!drag)return;const cw=c.getBoundingClientRect().width,ch=c.getBoundingClientRect().height,dx=(e.clientX-drag.x)/cw,dy=(e.clientY-drag.y)/ch;let{x,y,w:ww,h}=drag.r,m=.08;
+  if(drag.h==='mv'){x=Math.min(1-ww,Math.max(0,x+dx));y=Math.min(1-h,Math.max(0,y+dy))}
+  else{let x2=x+ww,y2=y+h;if(drag.h[1]==='l')x=Math.min(x2-m,Math.max(0,x+dx));else x2=Math.max(x+m,Math.min(1,x2+dx));if(drag.h[0]==='t')y=Math.min(y2-m,Math.max(0,y+dy));else y2=Math.max(y+m,Math.min(1,y2+dy));ww=x2-x;h=y2-y}
+  P.cr={x,y,w:ww,h};place()});
+ const end=()=>{drag=null};box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end)}
+/* preprocessing: crop, upscale, grayscale, contrast stretch, local threshold */
+function preprocess(base,r){const sx=Math.round(r.x*base.width),sy=Math.round(r.y*base.height),sw=Math.max(8,Math.round(r.w*base.width)),sh=Math.max(8,Math.round(r.h*base.height));
+ let sc=Math.min(3,Math.max(1,1900/sw));if(sw*sc*sh*sc>4.2e6)sc=Math.sqrt(4.2e6/(sw*sh));const w=Math.round(sw*sc),h=Math.round(sh*sc);
+ const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(base,sx,sy,sw,sh,0,0,w,h);
+ const d=g.getImageData(0,0,w,h),px=d.data,n=w*h,gr=new Uint8Array(n),hist=new Uint32Array(256);
+ for(let i=0,j=0;i<n;i++,j+=4){const v=(px[j]*299+px[j+1]*587+px[j+2]*114)/1000|0;gr[i]=v;hist[v]++}
+ let lo=0,hi=255,a=0;for(;lo<255;lo++){a+=hist[lo];if(a>n*.02)break}a=0;for(;hi>0;hi--){a+=hist[hi];if(a>n*.02)break}if(hi-lo<20){lo=0;hi=255}
+ const k=255/(hi-lo);for(let i=0;i<n;i++){let v=(gr[i]-lo)*k;gr[i]=v<0?0:v>255?255:v}
+ const W=w+1,I=new Uint32Array(W*(h+1));for(let y=1;y<=h;y++){let row=0;for(let x=1;x<=w;x++){row+=gr[(y-1)*w+x-1];I[y*W+x]=I[(y-1)*W+x]+row}}
+ const R=Math.max(12,(Math.min(w,h)/22)|0);
+ for(let y=0;y<h;y++){const y1=Math.max(0,y-R),y2=Math.min(h,y+R+1);for(let x=0;x<w;x++){const x1=Math.max(0,x-R),x2=Math.min(w,x+R+1);const s=I[y2*W+x2]-I[y1*W+x2]-I[y2*W+x1]+I[y1*W+x1];const m=s/((x2-x1)*(y2-y1));const v=gr[y*w+x]>m-14?255:0;const j=(y*w+x)*4;px[j]=px[j+1]=px[j+2]=v;px[j+3]=255}}
+ g.putImageData(d,0,0);return c}
+function cleanOcr(data){const out=[];let n=0,sum=0;const lines=data.lines&&data.lines.length?data.lines:[{words:data.words||[]}];
+ for(const ln of lines){const ws=[];for(const w of ln.words||[]){let t=(w.text||'').replace(/^[^\p{L}\p{N}]+/u,'').replace(/[^\p{L}\p{N}!?.,:;]+$/u,'');const core=t.replace(/[!?.,:;]/g,'');const L=(core.match(/\p{L}/gu)||[]).length;if(L<2||L/core.length<.85)continue;const need=L<=2?88:L<=3?78:68;if(w.confidence<need)continue;ws.push(t);n++;sum+=w.confidence}if(ws.length)out.push(ws.join(' '))}
+ return{text:out.join('\n'),n,avg:n?sum/n:0}}
+let _wk=null,_wkLang='';
+async function getWorker(lang,onp){if(_wk&&_wkLang===lang)return _wk;if(_wk){try{await _wk.terminate()}catch(e){}}_wk=await Tesseract.createWorker(L[lang].o,1,{logger:m=>{if(m.progress&&onp)onp(m)}});_wkLang=lang;return _wk}
+async function readCrop(){const P=S.pc;P.stage='reading';vCam();const bar=()=>$('pbar'),msg=()=>$('rdmsg');
+ try{await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');const proc=preprocess(P.base,P.cr);P.proc=proc;
+  const wk=await getWorker(P.src,m=>{if(bar())bar().style.width=Math.round(m.progress*100)+'%'});
+  let best=null;for(const psm of ['6','11']){await wk.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:'1'});if(msg())msg().textContent=psm==='6'?'(١/٢)':'(٢/٢)';const {data}=await wk.recognize(proc);const c=cleanOcr(data);c.score=c.n*c.avg;c.psm=psm;if(!best||c.score>best.score)best=c}
+  P.text=best.text;P.stage='result';P.tr='';
+  P.warn=best.n<4?(best.n===0?'مفيش كلام واضح اتقرا. اقصّ على السطر المطبوع بس وقرّب، أو اكتب النص بنفسك تحت.':'اتقرا كلمات قليلة بس. اقصّ على الكلام المطبوع وقرّب أكتر، أو صحّح النص تحت.'):'';
+  vCam();if(!P.warn&&P.text)camTr()}catch(e){P.stage='result';P.text='';P.warn='القراءة محتاجة إنترنت أول مرة. جرّب تاني أو اكتب النص بنفسك.';vCam()}}
+async function camTr(){const P=S.pc;P.text=$('camtxt').value.trim();if(!P.text){toast('اكتب أو صوّر نص الأول');return}const box=$('pgtr');box.innerHTML='<div class="card c1"><div class="out" style="font-size:18px">...</div></div>';
+ try{const parts=P.text.split(/\n+/).filter(Boolean);const out=[];for(const p of parts)out.push((await tr(p,P.src,P.dst)).text);P.tr=out.join('\n');showCamTr();addHist(P.text.slice(0,200),P.tr.slice(0,200),P.src,P.dst)}catch(e){box.innerHTML='<div class="card c1"><div class="out" style="font-size:18px">محتاج إنترنت للترجمة</div></div>'}}
+function showCamTr(){const P=S.pc;if(!$('pgtr'))return;$('pgtr').innerHTML=`<div class="card c1"><div class="out" dir="auto" style="font-size:18px">${esc(P.tr)}</div><div class="row"><button class="b p" onclick="say(S.pc.tr,S.pc.dst)">نطق العربي</button><button class="b cp" onclick="copy(S.pc.tr)">نسخ</button></div></div>`;
+ glossWords();const t=P.text;$('camwords').innerHTML=`<div class="card"><div class="pron" style="margin:0">دوس على أي كلمة تسمعها وتترجمها</div><div class="words ${P.src==='ar'?'rtl':''}" dir="${P.src==='ar'?'rtl':'ltr'}">${t.split(/(\s+)/).map(w=>/^\s+$/.test(w)||!w?(w.includes('\n')?'<br>':' '):`<span class="w" onclick="wordSheet(this.textContent,'${P.src}','${P.dst}')">${esc(w)}</span>`).join('')}</div></div>`}
+
+async function glossWords(){const P=S.pc;const ws=[...new Set(P.text.split(/\s+/).map(w=>w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'')).filter(w=>w.length>0))].slice(0,40);P.gl=P.gl||{};const need=ws.filter(w=>!(w+'|'+P.src+P.dst in P.gl));
+ if(need.length){try{const u='https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl='+P.src+'&tl='+P.dst+'&q='+encodeURIComponent(need.join('\n'));const r=await fetch(u);const j=await r.json();j[0].forEach(x=>{if(x[1]&&x[0]){const o=x[1].trim(),t=x[0].trim();if(need.includes(o)&&!/\s/.test(o))P.gl[o+'|'+P.src+P.dst]=t}})}catch(e){}
+  for(const w of need.filter(w=>!(w+'|'+P.src+P.dst in P.gl)).slice(0,25)){try{P.gl[w+'|'+P.src+P.dst]=(await tr(w,P.src,P.dst)).text}catch(e){break}}}
+ const el=$('camwords');if(!el)return;el.innerHTML=`<div class="card"><div class="pron" style="margin:0 0 8px;color:#2a2350;font-size:13px"><b>كل كلمة وترجمتها</b> (دوس على الكلمة تسمعها):</div><div style="display:flex;flex-wrap:wrap;gap:8px;direction:${P.src==='ar'?'rtl':'ltr'}">${P.text.split('\n').map(line=>line.split(/\s+/).filter(Boolean).map(w=>{const k=w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'');const t=P.gl[k+'|'+P.src+P.dst]||'';return `<div class="gw" onclick="wordSheet('${k.replace(/'/g,'')}','${P.src}','${P.dst}')"><div style="font-weight:800;color:#2a2350;direction:ltr">${esc(w)}</div><div style="color:#e0457b;font-weight:700">${esc(t)}</div></div>`}).join('')).join('<div style="flex-basis:100%"></div>')}</div></div>`}
 function loadScript(u){return new Promise((ok,no)=>{if(window.Tesseract)return ok();const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-async function ocr(f){if(!f)return;const P=S.pc;P.tr='';P.text='';P.img=URL.createObjectURL(f);vCam();const pg=$('prog'),bar=$('pbar');pg.style.display='block';$('camres').innerHTML='<div class="hint">بقرأ الصفحة...</div>';
- try{await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
- const r=await Tesseract.recognize(f,L[P.src].o,{logger:m=>{if(m.progress)bar.style.width=Math.round(m.progress*100)+'%'}});
- P.text=r.data.text.replace(/[ \t]+/g,' ').trim();pg.style.display='none';
- if(!P.text){$('camres').innerHTML='<div class="hint">مش لاقي نص. جرب صورة أوضح أو تأكد من لغة الصفحة.</div>';return}
- $('camres').innerHTML=camHtml();pageTr()}catch(e){pg.style.display='none';$('camres').innerHTML='<div class="hint">القراءة محتاجة إنترنت. جرب تاني.</div>'}}
-async function pageTr(){const P=S.pc;const box=$('pgtr');box.style.display='block';box.firstChild.textContent='...';
- try{const parts=P.text.split(/\n+/).filter(Boolean);const out=[];for(const p of parts)out.push((await tr(p,P.src,P.dst)).text);P.tr=out.join('\n');box.firstChild.textContent=P.tr;addHist(P.text.slice(0,200),P.tr.slice(0,200),P.src,P.dst)}catch(e){box.firstChild.textContent='محتاج إنترنت للترجمة'}}
+/* picture recognition (CLIP in the browser) */
+let _clip=null,_ani=null;
+async function loadAni(){if(_ani)return _ani;const r=await fetch('animals.json');_ani=await r.json();return _ani}
+async function loadClip(onp){if(_clip)return _clip;const tf=await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');tf.env.allowLocalModels=false;const id='Xenova/clip-vit-base-patch32';
+ const proc=await tf.AutoProcessor.from_pretrained(id);const vm=await tf.CLIPVisionModelWithProjection.from_pretrained(id,{progress_callback:onp});_clip={tf,proc,vm};return _clip}
+function boxBlurMean(g,w,h,R){const W=w+1,I=new Float64Array(W*(h+1));for(let y=1;y<=h;y++){let row=0;for(let x=1;x<=w;x++){row+=g[(y-1)*w+x-1];I[y*W+x]=I[(y-1)*W+x]+row}}const o=new Float32Array(w*h);
+ for(let y=0;y<h;y++){const y1=Math.max(0,y-R),y2=Math.min(h,y+R+1);for(let x=0;x<w;x++){const x1=Math.max(0,x-R),x2=Math.min(w,x+R+1);o[y*w+x]=(I[y2*W+x2]-I[y1*W+x2]-I[y2*W+x1]+I[y1*W+x1])/((x2-x1)*(y2-y1))}}return o}
+function morph(m,w,h,r,dil){const t=new Uint8Array(w*h),o=new Uint8Array(w*h),v=dil?1:0;
+ for(let y=0;y<h;y++){for(let x=0;x<w;x++){let f=!dil;for(let k=-r;k<=r;k++){const xx=x+k;const val=(xx<0||xx>=w)?(dil?0:1):m[y*w+xx];if(dil){if(val){f=true;break}}else if(!val){f=false;break}}t[y*w+x]=f?1:0}}
+ for(let y=0;y<h;y++){for(let x=0;x<w;x++){let f=!dil;for(let k=-r;k<=r;k++){const yy=y+k;const val=(yy<0||yy>=h)?(dil?0:1):t[yy*w+x];if(dil){if(val){f=true;break}}else if(!val){f=false;break}}o[y*w+x]=f?1:0}}return o}
+/* find picture-like coloured blobs in a canvas; returns boxes in canvas coords */
+function findBlobs(cv){const sc=Math.min(1,450/cv.width);const w=Math.round(cv.width*sc),h=Math.round(cv.height*sc);const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(cv,0,0,w,h);const px=g.getImageData(0,0,w,h).data;
+ const R=new Float32Array(w*h),G=new Float32Array(w*h),B=new Float32Array(w*h);for(let i=0;i<w*h;i++){R[i]=px[i*4];G[i]=px[i*4+1];B[i]=px[i*4+2]}
+ const rad=Math.round(35*w/450),mr=boxBlurMean(R,w,h,rad),mg=boxBlurMean(G,w,h,rad),mb=boxBlurMean(B,w,h,rad);let m=new Uint8Array(w*h);
+ for(let i=0;i<w*h;i++){const d=Math.abs(R[i]-mr[i])+Math.abs(G[i]-mg[i])+Math.abs(B[i]-mb[i]);const mx=Math.max(R[i],G[i],B[i]),mn=Math.min(R[i],G[i],B[i]);const s=mx?(mx-mn)/mx*255:0;m[i]=(d>45||s>70)?1:0}
+ const k=Math.max(1,Math.round(w/225));m=morph(morph(m,w,h,k,false),w,h,k,true);m=morph(morph(m,w,h,2*k,true),w,h,2*k,false);m=morph(m,w,h,4*k,true);
+ const lab=new Int32Array(w*h),boxes=[];let n=0;const st=[];for(let i=0;i<w*h;i++){if(!m[i]||lab[i])continue;n++;let x0=w,y0=h,x1=0,y1=0;st.push(i);lab[i]=n;while(st.length){const p=st.pop(),x=p%w,y=(p/w)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;for(const q of [p-1,p+1,p-w,p+w]){if(q<0||q>=w*h)continue;if((q===p-1&&x===0)||(q===p+1&&x===w-1))continue;if(m[q]&&!lab[q]){lab[q]=n;st.push(q)}}}
+  const bw=x1-x0+1,bh=y1-y0+1,ar=bw/bh;if(bw*bh>.006*w*h&&bw*bh<.2*w*h&&ar>.35&&ar<2.6&&bw>w*.07&&bh>h*.05)boxes.push([x0/sc,y0/sc,bw/sc,bh/sc])}
+ return boxes}
+async function classifyBox(cv,b,pad){const A=await loadAni(),C=await loadClip();const p=pad??.06;const x=Math.max(0,b[0]-b[2]*p),y=Math.max(0,b[1]-b[3]*p),w=Math.min(cv.width-x,b[2]*(1+2*p)),h=Math.min(cv.height-y,b[3]*(1+2*p));
+ const t=document.createElement('canvas');t.width=Math.round(w);t.height=Math.round(h);t.getContext('2d').drawImage(cv,x,y,w,h,0,0,t.width,t.height);
+ const img=await C.tf.RawImage.fromURL(t.toDataURL('image/jpeg',.92));const inp=await C.proc(img);const o=await C.vm(inp);let e=Array.from(o.image_embeds.data);const nn=Math.sqrt(e.reduce((s,v)=>s+v*v,0));e=e.map(v=>v/nn);
+ const sc=A.e.map((tv,i)=>[i,100*e.reduce((s,v,j)=>s+v*tv[j],0)]).sort((a,b2)=>b2[1]-a[1]);const mx=sc[0][1];const ex=sc.map(s=>Math.exp(s[1]-mx)),Z=ex.reduce((a,b2)=>a+b2,0);
+ const top=sc.slice(0,6).map((s,i)=>({i:s[0],p:ex[i]/Z}));return{thumb:t.toDataURL('image/jpeg',.7),top,reject:A.v[top[0].i][0]==='#'}}
+async function picsRun(){const P=S.pc;P.stage='pics';P.items=[];P.picMsg='بنزّل نموذج التعرف على الصور (حوالي ٩٠ ميجا، أول مرة بس)...';P.picPct=0;vCam();
+ try{const r=P.cr,sx=Math.round(r.x*P.base.width),sy=Math.round(r.y*P.base.height),sw=Math.round(r.w*P.base.width),sh=Math.round(r.h*P.base.height);const cv=document.createElement('canvas');cv.width=sw;cv.height=sh;cv.getContext('2d').drawImage(P.base,sx,sy,sw,sh,0,0,sw,sh);P.pic=cv;
+  await loadAni();await loadClip(p=>{if(p.status==='progress'){P.picPct=Math.round(p.progress||0);const e=$('picpct');if(e)e.textContent=P.picPct+'%'}});
+  P.picMsg='بدوّر على الرسومات...';vCam();const boxes=findBlobs(cv);let k=0;
+  for(const b of boxes){k++;const e=$('picmsg');if(e)e.textContent=`برسم ${k} من ${boxes.length}`;const c=await classifyBox(cv,b);if(c.reject)continue;P.items.push({b,...c,pick:0})}
+  P.picMsg='';P.picDone=true;vCam()}catch(err){P.picMsg='';P.picErr='مقدرتش أشغّل التعرف على الصور. محتاج إنترنت أول مرة، وآيفون حديث. جرّب تاني.';vCam();console.error(err)}}
+const PCOL=['#ff5d8f','#19b394','#3b82f6','#ff9a3c','#8a5cf6','#e0457b'];
+function drawPics(){const P=S.pc,cv=P.pic;if(!cv)return null;const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const g=o.getContext('2d');g.drawImage(cv,0,0);const A=_ani;const fs=Math.max(14,Math.round(cv.width/22));
+ P.items.forEach((it,i)=>{const v=A.v[it.top[it.pick].i];const col=PCOL[i%PCOL.length];g.lineWidth=Math.max(2,cv.width/180);g.strokeStyle=col;g.strokeRect(...it.b);const t=v[0];g.font=`800 ${fs}px -apple-system,Arial`;const tw=g.measureText(t).width+fs*.8;const x=Math.max(0,Math.min(cv.width-tw,it.b[0]+it.b[2]/2-tw/2)),y=Math.min(cv.height-fs*1.5,it.b[1]+it.b[3]+fs*.3);g.fillStyle=col;g.beginPath();g.roundRect?g.roundRect(x,y,tw,fs*1.45,fs*.4):g.rect(x,y,tw,fs*1.45);g.fill();g.fillStyle='#fff';g.textBaseline='middle';g.fillText(t,x+fs*.4,y+fs*.75)});return o}
+function vPics(head){const P=S.pc;
+ if(P.picMsg||P.picErr){$('main').innerHTML=head+`<div class="card c3"><div class="hint" style="margin:14px">${P.picErr||`<span id="picmsg">${esc(P.picMsg)}</span> <b id="picpct"></b>`}</div><div class="row"><button class="b dl" onclick="S.pc.stage='crop';vCam()">رجوع</button></div></div>`;return}
+ const A=_ani;$('main').innerHTML=head+`<div class="card c3"><div class="pron" style="margin:0 0 8px;color:#2a2350;font-size:13px"><b>الرسومات اللي اتعرّف عليها</b> (دوس على رسمة ناقصة في الصورة عشان أضيفها، وغيّر الاسم من الاختيارات تحت كل رسمة):</div><div id="pwrap"></div></div>
+ ${P.items.length?'':'<div class="hint">مش لاقي رسومات واضحة. دوس على الرسمة في الصورة.</div>'}
+ <div id="pcards">${P.items.map((it,i)=>{const v=A.v[it.top[it.pick].i];const col=PCOL[i%PCOL.length];const conf=Math.round(it.top[it.pick].p*100);return `<div class="item" style="border-right-color:${col}"><div style="display:flex;gap:12px;align-items:center"><img src="${it.thumb}" style="width:64px;height:64px;object-fit:contain;background:#fff3d6;border-radius:12px"><div style="flex:1"><div style="font-size:24px;font-weight:800;color:#5b2bd6;direction:ltr;text-align:left" onclick="say('${v[0]}','de')">${esc(v[0])}</div><div style="color:#3b3560;direction:ltr;text-align:left">${esc(v[1])} · <span dir="rtl">${esc(v[2])}</span></div><div class="pron" style="margin:2px 0 0">${conf>=55?'متأكد تقريباً':conf>=30?'مش متأكد، اختار الصح':'تخمين ضعيف، اختار الصح'} (${conf}%)</div></div><button class="b p" onclick="say('${v[0]}','de')">نطق</button></div>
+  <div class="chips" style="margin:8px 0 0">${it.top.filter(t=>A.v[t.i][0]!=='#').slice(0,4).map((t,k)=>`<button class="chip ${t.i===it.top[it.pick].i?'on':''}" onclick="pickAlt(${i},${it.top.indexOf(t)})">${esc(A.v[t.i][0])}</button>`).join('')}<button class="chip" onclick="delPic(${i})">حذف</button></div></div>`}).join('')}</div>
+ <div class="card"><div class="row" style="margin:0"><button class="b" onclick="S.pc.stage='crop';vCam()">قص تاني</button><button class="b" onclick="camReset()">صورة جديدة</button></div></div>`;mountPics()}
+function mountPics(){const P=S.pc,w=$('pwrap');if(!w)return;const o=drawPics();o.style.cssText='width:100%;height:auto;display:block;border-radius:12px';w.innerHTML='';w.appendChild(o);o.addEventListener('click',async e=>{const r=o.getBoundingClientRect(),sx=o.width/r.width,x=(e.clientX-r.left)*sx,y=(e.clientY-r.top)*sx;const s=Math.min(o.width,o.height)*.2;toast('بتعرّف على الرسمة...');try{let best=null;for(const f of [.8,1.2]){const b=[Math.max(0,x-s*f),Math.max(0,y-s*f),Math.min(o.width,s*2*f),Math.min(o.height,s*2*f)];const c=await classifyBox(P.pic,b,0);if(!best||c.top[0].p>best.top[0].p)best={...c,b}}P.items.push({...best,pick:0});vCam()}catch(e2){toast('معرفتش أتعرف عليها')}})}
+function pickAlt(i,k){S.pc.items[i].pick=k;vCam()}
+function delPic(i){S.pc.items.splice(i,1);vCam()}
+
 /* saved & history */
 function item(i,list,kind){const rtl=i.sl==='ar';return `<div class="item"><div class="s" dir="auto">${esc(i.s)}</div><div class="d" dir="auto" style="${i.tl==='ar'?'':'direction:ltr;text-align:left'}">${esc(i.d)}</div><div class="row"><button class="b p" onclick="say(${JSON.stringify(i.d).replace(/"/g,'&quot;')},'${i.tl}')">نطق</button><button class="b" onclick="say(${JSON.stringify(i.d).replace(/"/g,'&quot;')},'${i.tl}',.45)">بطيء ×½</button>${kind==='h'?`<button class="b" onclick="savePhrase(${JSON.stringify(i.s).replace(/"/g,'&quot;')},${JSON.stringify(i.d).replace(/"/g,'&quot;')},'${i.sl}','${i.tl}')">☆</button>`:''}<button class="b" onclick="del('${kind}',${i.t})">حذف</button></div></div>`}
 function del(k,t){if(k==='h'){hist=hist.filter(x=>x.t!==t);store.set('hist',hist)}else{saved=saved.filter(x=>x.t!==t);store.set('saved',saved)}render()}
