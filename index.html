@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2b4bd8">
+<title>مترجم أحمد</title>
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;font-family:-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+html,body{height:100%}body{background:#fff6e5;color:#2a2350;direction:rtl;overflow:hidden}
+#app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:auto;position:relative;background:linear-gradient(#fff6e5,#ffeef6)}
+.top{padding:calc(env(safe-area-inset-top) + 14px) 18px 16px;background:linear-gradient(120deg,#ff5d8f,#ff9a3c 55%,#ffd23f);color:#fff;border-radius:0 0 26px 26px;box-shadow:0 6px 18px #ff5d8f55;text-shadow:0 1px 2px #0003}
+.top small{opacity:.95;font-size:12px;display:block}.top h1{font-size:22px}
+.main{flex:1;overflow:auto;padding:4px 0 20px}
+.tab{display:flex;justify-content:space-around;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -4px 16px #0001;padding:8px 0 calc(env(safe-area-inset-bottom) + 8px)}
+.tab button{background:none;border:0;color:#9a93b8;font-size:11px;text-align:center;padding:2px 14px}
+.tab button b{display:block;font-size:22px;font-weight:400;line-height:1.2}
+.tab button:nth-child(1).on{color:#ff5d8f}.tab button:nth-child(2).on{color:#ff9a3c}.tab button:nth-child(3).on{color:#8a5cf6}.tab button:nth-child(4).on{color:#19b394}.tab button.on{font-weight:800}
+.langs{display:flex;align-items:center;gap:8px;margin:14px 14px 0}
+select{flex:1;border:0;border-radius:16px;padding:13px 8px;font-size:16px;font-weight:800;box-shadow:0 3px 10px #0002;color:#fff;text-align-last:center;appearance:none;-webkit-appearance:none;background:#8a5cf6}
+select.l-ar{background:linear-gradient(135deg,#19b394,#4fd6a8)}select.l-en{background:linear-gradient(135deg,#3b82f6,#6fc3ff)}select.l-de{background:linear-gradient(135deg,#ff7a45,#ffc23f)}
+.sw{width:42px;height:42px;border-radius:21px;background:#ff5d8f;color:#fff;border:0;font-size:19px;flex:none;box-shadow:0 3px 8px #ff5d8f66}
+.card{background:#fff;border-radius:22px;margin:14px;padding:14px;box-shadow:0 4px 14px #8a5cf622;border-top:5px solid #8a5cf6}
+.card.c1{border-top-color:#19b394}.card.c2{border-top-color:#3b82f6;background:#eef6ff}.card.c3{border-top-color:#ff9a3c}
+textarea{width:100%;border:0;outline:0;resize:none;font-size:20px;line-height:1.6;min-height:84px;background:none;color:#2a2350}
+.out{font-size:21px;font-weight:700;line-height:1.55;color:#5b2bd6;min-height:30px;white-space:pre-wrap;word-break:break-word}
+.row{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
+.b{min-width:40px;height:40px;padding:0 14px;border-radius:20px;background:#efe9ff;color:#6d3fe0;border:0;font-size:14px;font-weight:700}
+.b.p{background:linear-gradient(135deg,#19b394,#3ed39f);color:#fff;box-shadow:0 3px 8px #19b39455}
+.b.sl{background:#fff0d6;color:#e07a00}.b.pk{background:#ffe3ee;color:#e0457b}.b.cp{background:#e0efff;color:#2563eb}.b.dl{background:#f1f1f5;color:#777}
+.b.big{height:56px;padding:0 22px;font-size:16px;border-radius:28px}
+.b.go{background:linear-gradient(135deg,#ff5d8f,#ff9a3c);color:#fff;box-shadow:0 3px 8px #ff5d8f55}
+.pron{font-size:12px;color:#8a82a8;margin-top:8px}
+.item{background:#fff;border-radius:18px;margin:10px 14px;padding:12px;box-shadow:0 3px 10px #8a5cf61f;border-right:6px solid #ff9a3c}
+.item:nth-of-type(3n+1){border-right-color:#ff5d8f}.item:nth-of-type(3n+2){border-right-color:#3b82f6}.item:nth-of-type(3n){border-right-color:#19b394}
+.item .s{color:#2a2350}.item .d{color:#5b2bd6;font-weight:700;margin-top:4px}
+.chips{display:flex;gap:6px;margin:14px 14px 0;flex-wrap:wrap}
+.chip{border:0;background:#fff;color:#6d3fe0;border-radius:16px;padding:7px 14px;font-size:13px;font-weight:700;box-shadow:0 2px 6px #0001}.chip.on{background:linear-gradient(135deg,#8a5cf6,#ff5d8f);color:#fff}
+.hint{margin:30px 20px;text-align:center;color:#8a82a8;font-size:14px;line-height:1.8}
+.search{margin:14px 14px 0;width:calc(100% - 28px);border:0;border-radius:16px;padding:13px;font-size:15px;background:#fff;box-shadow:0 2px 8px #8a5cf622}
+.day{margin:12px 18px 0;color:#19b394;font-size:12px;font-weight:800}
+.sheet{position:absolute;inset:0;background:#2a235088;display:none;align-items:flex-end;z-index:9}
+.sheet.show{display:flex}.sheet>div{background:#fff;width:100%;border-radius:26px 26px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:85%;overflow:auto;border-top:6px solid #ff9a3c}
+.sheet h2{font-size:28px;color:#5b2bd6;text-align:center}.sheet .tr{text-align:center;color:#3b3560;margin-top:6px;font-size:18px;line-height:1.6}
+.words{direction:ltr;text-align:left;line-height:2.3;font-size:19px}.words.rtl{direction:rtl;text-align:right}
+.w{display:inline-block;padding:0 5px;border-radius:8px;margin:0 1px}.w:active,.w.sel{background:#ffd23f}
+.prog{height:8px;background:#ffe3ee;border-radius:4px;margin:10px 14px;overflow:hidden;display:none}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff5d8f,#ffd23f)}
+.toast{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);background:#2a2350e8;color:#fff;border-radius:16px;padding:9px 18px;font-size:13px;display:none;z-index:20}
+img.pg{width:100%;border-radius:14px;max-height:260px;object-fit:contain;background:#fff3d6}
+.ltr{direction:ltr;text-align:left}
+</style></head><body><div id="app">
+<div class="top"><small>مترجم أحمد</small><h1 id="ttl">ترجمة</h1></div>
+<div class="main" id="main"></div>
+<div class="tab" id="tab"></div>
+<div class="sheet" id="sheet" onclick="if(event.target===this)closeSheet()"><div id="sheetbox"></div></div>
+<div class="toast" id="toast"></div></div>
+<script>
+const L={ar:{n:'العربية',v:'ar-SA',t:'ar',o:'ara'},en:{n:'English',v:'en-US',t:'en',o:'eng'},de:{n:'Deutsch',v:'de-DE',t:'de',o:'deu'}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('tr_'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('tr_'+k,JSON.stringify(v))}catch(e){}}};
+let S={tab:0,src:store.get('src','ar'),dst:store.get('dst','de'),text:'',res:null,res2:null,grp:'الكل',q:'',pc:{src:'de',dst:'ar',text:'',tr:''}};
+let groups=store.get('groups',['تحية','شغل','سفر']),saved=store.get('saved',[]),hist=store.get('hist',[]);
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2200)}
+/* translation */
+async function gtx(q,sl,tl){const u='https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&dt=rm&sl='+sl+'&tl='+tl+'&q='+encodeURIComponent(q);
+ const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json();return{text:j[0].filter(x=>x[0]).map(x=>x[0]).join(''),det:j[2]}}
+async function mm(q,sl,tl){if(sl==='auto')sl=/[\u0600-\u06FF]/.test(q)?'ar':'en';const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(q.slice(0,480))+'&langpair='+sl+'|'+tl);const j=await r.json();const t=j.responseData&&j.responseData.translatedText;if(!t||/MYMEMORY WARNING/i.test(t))throw 0;return{text:t,det:sl}}
+async function tr(q,sl,tl){if(sl===tl)return{text:q,det:sl};try{return await gtx(q,sl,tl)}catch(e){try{return await mm(q,sl,tl)}catch(e2){throw new Error('net')}}}
+/* speech */
+let voices=[];function loadV(){voices=speechSynthesis.getVoices()}if('speechSynthesis' in window){loadV();speechSynthesis.onvoiceschanged=loadV}
+function pick(lang){const p=L[lang].v;const c=voices.filter(v=>v.lang.replace('_','-')===p);const pre=c.find(v=>/enhanced|premium/i.test(v.name))||c[0]||voices.find(v=>v.lang.startsWith(lang));return pick.v=pre}
+function say(text,lang,rate){if(!('speechSynthesis' in window)){toast('الصوت مش متاح في المتصفح ده');return}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=L[lang].v;const v=pick(lang);if(v)u.voice=v;u.rate=rate||0.95;speechSynthesis.speak(u)}
+function sayWords(text,lang){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();text.split(/\s+/).filter(Boolean).forEach(w=>{const u=new SpeechSynthesisUtterance(w);u.lang=L[lang].v;const v=pick(lang);if(v)u.voice=v;u.rate=.55;speechSynthesis.speak(u)})}
+/* data */
+function addHist(s,d,sl,tl){if(!s||!d)return;hist=hist.filter(h=>!(h.s===s&&h.sl===sl&&h.tl===tl));hist.unshift({s,d,sl,tl,t:Date.now()});hist=hist.slice(0,300);store.set('hist',hist)}
+function savePhrase(s,d,sl,tl){openSheet(`<h2 style="font-size:18px">احفظ في مجموعة</h2><div class="chips" style="justify-content:center">${groups.map(g=>`<button class="chip" onclick="doSave('${esc(g)}')">${esc(g)}</button>`).join('')}<button class="chip" onclick="newGroup()">+ مجموعة</button></div>`);
+ window._sv={s,d,sl,tl}}
+function doSave(g){const x=window._sv;if(!saved.some(i=>i.s===x.s&&i.d===x.d&&i.g===g)){saved.unshift({...x,g,t:Date.now()});store.set('saved',saved)}closeSheet();toast('اتحفظت في '+g)}
+function newGroup(){const n=prompt('اسم المجموعة');if(n&&n.trim()){groups.push(n.trim());store.set('groups',groups);doSave(n.trim())}}
+/* sheet */
+function openSheet(h){$('sheetbox').innerHTML=h;$('sheet').classList.add('show')}function closeSheet(){$('sheet').classList.remove('show')}
+async function wordSheet(w,sl,tl){w=w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'');if(!w)return;
+ openSheet(`<h2 class="ltr" style="text-align:center">${esc(w)}</h2><div class="tr" id="wt">...</div>`);
+ try{const a=await tr(w,sl,tl);const e=tl==='en'?a:await tr(w,sl,'en');window._w={w,a:a.text,sl,tl};
+ $('sheetbox').innerHTML=`<h2 class="ltr" style="text-align:center">${esc(w)}</h2><div class="tr">${esc(a.text)}${tl!=='en'&&e.text.toLowerCase()!==a.text.toLowerCase()?' · <span class="ltr" dir="ltr">'+esc(e.text)+'</span>':''}</div>
+ <div class="row" style="justify-content:center;margin-top:16px"><button class="b p big" onclick="say(_w.w,_w.sl)">نطق</button><button class="b big" onclick="say(_w.w,_w.sl,.45)">بطيء ×½</button></div>
+ <div class="row" style="justify-content:center"><button class="b" onclick="savePhrase(_w.w,_w.a,_w.sl,_w.tl)">☆ حفظ</button><button class="b" onclick="closeSheet()">إغلاق</button></div>`}
+ catch(e){$('wt').textContent='محتاج إنترنت للترجمة'}}
+/* views */
+function lc(el){el.className="l-"+el.value}
+function opts(sel,autoOk){return Object.keys(L).map(k=>`<option value="${k}" ${k===sel?'selected':''}>${L[k].n}</option>`).join('')}
+function render(){const T=['ترجمة','تصوير','جملي المحفوظة','السجل'];$('ttl').textContent=T[S.tab];
+ $('tab').innerHTML=[['⇄','ترجمة'],['◉','تصوير'],['☆','جملي'],['◷','السجل']].map((x,i)=>`<button class="${i===S.tab?'on':''}" onclick="go(${i})"><b>${x[0]}</b>${x[1]}</button>`).join('');
+ [vTr,vCam,vSaved,vHist][S.tab]()}
+function go(i){S.tab=i;speechSynthesis&&speechSynthesis.cancel();render()}
+function vTr(){const o=Object.keys(L).find(k=>k!==S.src&&k!==S.dst);
+ $('main').innerHTML=`<div class="langs"><select id="ls" onchange="setL('src',this.value)">${opts(S.src)}</select><button class="sw" onclick="swap()">⇄</button><select id="ld" onchange="setL('dst',this.value)">${opts(S.dst)}</select></div>
+ <div class="card"><textarea id="inp" dir="auto" placeholder="اكتب أو الصق نص هنا" oninput="onType()">${esc(S.text)}</textarea>
+ <div class="row"><button class="b p" onclick="doTr(true)">ترجم</button><button class="b" onclick="mic()">إملاء</button><button class="b" onclick="say($('inp').value,S.src)">نطق</button><button class="b" onclick="paste()">لصق</button><button class="b" onclick="clr()">مسح</button></div></div>
+ <div class="card c1" id="res" style="display:none"><div class="out" id="o1" dir="auto"></div><div class="row"><button class="b p" onclick="say(S.res,S.dst)">نطق</button><button class="b" onclick="say(S.res,S.dst,.45)">بطيء ×½</button><button class="b" onclick="sayWords(S.res,S.dst)">كلمة كلمة</button><button class="b" onclick="savePhrase(S.text,S.res,S.src,S.dst)">☆ حفظ</button><button class="b" onclick="copy(S.res)">نسخ</button><button class="b" onclick="share(S.res)">مشاركة</button></div><div class="pron" id="pr"></div></div>
+ <div class="card c2" id="res2" style="display:none"><b style="font-size:13px" id="l2"></b><div class="out" id="o2" dir="auto" style="font-size:18px;margin-top:4px"></div><div class="row"><button class="b" onclick="say(S.res2,S.o2l)">نطق</button><button class="b" onclick="copy(S.res2)">نسخ</button></div></div>
+ <div class="hint" id="hn">اكتب جملة وهتترجم لوحدها. تقدر تدوس على أي كلمة في النتيجة.</div>`;
+ if(S.res)showRes()}
+function showRes(){$('res').style.display='block';$('hn').style.display='none';$('o1').innerHTML=wordsHtml(S.res,S.dst);
+ if(S.res2){const o=S.o2l;$('res2').style.display='block';$('l2').textContent=L[o].n;$('o2').textContent=S.res2}}
+function wordsHtml(t,l){return '<span class="'+(l==='ar'?'':'ltr')+'" dir="'+(l==='ar'?'rtl':'ltr')+'">'+t.split(/(\s+)/).map(w=>/^\s+$/.test(w)||!w?w:`<span class="w" onclick="wordSheet(this.textContent,'${l}','${l==='ar'?S.src:S.src}')">${esc(w)}</span>`).join('')+'</span>'}
+function setL(k,v){const other=k==='src'?'dst':'src';if(S[other]===v)S[other]=S[k];S[k]=v;store.set('src',S.src);store.set('dst',S.dst);S.res=null;S.res2=null;vTr();if(S.text)doTr(true)}
+function swap(){[S.src,S.dst]=[S.dst,S.src];if(S.res){S.text=S.res}S.res=null;S.res2=null;store.set('src',S.src);store.set('dst',S.dst);vTr();if(S.text)doTr(true)}
+let _t;function onType(){S.text=$('inp').value;clearTimeout(_t);if(!S.text.trim()){S.res=null;S.res2=null;$('res').style.display='none';$('res2').style.display='none';$('hn').style.display='block';return}_t=setTimeout(()=>doTr(false),900)}
+async function doTr(save){const q=S.text.trim();if(!q)return;clearTimeout(_t);const o=$('o1');$('res').style.display='block';$('hn').style.display='none';o.textContent='...';
+ try{const a=await tr(q,S.src,S.dst);S.res=a.text;const oth=Object.keys(L).find(k=>k!==S.src&&k!==S.dst);S.o2l=oth;let b=null;try{b=(await tr(q,S.src,oth)).text}catch(e){}S.res2=b;showRes();if(save||q.length>3)addHist(q,a.text,S.src,S.dst);
+  $('pr').textContent=''}
+ catch(e){o.textContent='محتاج إنترنت للترجمة. جرب تاني.'}}
+function clr(){S.text='';S.res=null;S.res2=null;vTr()}
+function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('اتنسخ')).catch(()=>toast('مقدرتش أنسخ'))}
+function share(t){if(navigator.share)navigator.share({text:t}).catch(()=>{});else copy(t)}
+function paste(){navigator.clipboard&&navigator.clipboard.readText().then(t=>{S.text=t;vTr();doTr(true)}).catch(()=>toast('الصق يدوي'))}
+function mic(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){toast('الإملاء مش متاح هنا، استخدم ميكروفون الكيبورد');return}
+ const r=new R();r.lang=L[S.src].v;r.onresult=e=>{S.text=e.results[0][0].transcript;vTr();doTr(true)};r.onerror=()=>toast('الإملاء وقف');r.start();toast('اتكلم دلوقتي...')}
+/* camera */
+function vCam(){const P=S.pc;
+ $('main').innerHTML=`<div class="langs"><select onchange="S.pc.src=this.value">${opts(P.src)}</select><button class="sw" onclick="[P=S.pc].forEach(p=>{[p.src,p.dst]=[p.dst,p.src]});vCam()">⇄</button><select onchange="S.pc.dst=this.value">${opts(P.dst)}</select></div>
+ <div class="card c3"><div class="row" style="margin:0"><label class="b go big" style="display:inline-flex;align-items:center">◉ تصوير<input type="file" accept="image/*" capture="environment" hidden onchange="ocr(this.files[0])"></label><label class="b big" style="display:inline-flex;align-items:center">معرض<input type="file" accept="image/*" hidden onchange="ocr(this.files[0])"></label></div>
+ <div class="pron">اختار لغة الصفحة (من) ولغة الترجمة (إلى) قبل التصوير.</div></div>
+ <div class="prog" id="prog"><i id="pbar"></i></div><div id="camres">${P.text?camHtml():'<div class="hint">صوّر صفحة من الكتاب أو اختار صورة. القراءة بتحتاج إنترنت أول مرة.</div>'}</div>`}
+function camHtml(){const P=S.pc;return `<div class="card">${P.img?`<img class="pg" src="${P.img}">`:''}<div class="pron">دوس على أي كلمة تسمعها وتترجمها</div><div class="words ${P.src==='ar'?'rtl':''}" dir="${P.src==='ar'?'rtl':'ltr'}">${P.text.split(/(\s+)/).map(w=>/^\s+$/.test(w)||!w?(w.includes('\n')?'<br>':' '):`<span class="w" onclick="wordSheet(this.textContent,'${P.src}','${P.dst}')">${esc(w)}</span>`).join('')}</div>
+ <div class="row"><button class="b p" onclick="say(S.pc.text,S.pc.src,.8)">نطق الصفحة</button><button class="b" onclick="say(S.pc.text,S.pc.src,.45)">بطيء ×½</button><button class="b" onclick="pageTr()">ترجمة الصفحة كلها</button><button class="b" onclick="copy(S.pc.text)">نسخ النص</button></div></div>
+ <div class="card c1" id="pgtr" style="${S.pc.tr?'':'display:none'}"><div class="out" dir="auto" style="font-size:18px">${esc(S.pc.tr||'')}</div><div class="row"><button class="b" onclick="say(S.pc.tr,S.pc.dst)">نطق</button><button class="b" onclick="copy(S.pc.tr)">نسخ</button></div></div>`}
+function loadScript(u){return new Promise((ok,no)=>{if(window.Tesseract)return ok();const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function ocr(f){if(!f)return;const P=S.pc;P.tr='';P.text='';P.img=URL.createObjectURL(f);vCam();const pg=$('prog'),bar=$('pbar');pg.style.display='block';$('camres').innerHTML='<div class="hint">بقرأ الصفحة...</div>';
+ try{await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+ const r=await Tesseract.recognize(f,L[P.src].o,{logger:m=>{if(m.progress)bar.style.width=Math.round(m.progress*100)+'%'}});
+ P.text=r.data.text.replace(/[ \t]+/g,' ').trim();pg.style.display='none';
+ if(!P.text){$('camres').innerHTML='<div class="hint">مش لاقي نص. جرب صورة أوضح أو تأكد من لغة الصفحة.</div>';return}
+ $('camres').innerHTML=camHtml();pageTr()}catch(e){pg.style.display='none';$('camres').innerHTML='<div class="hint">القراءة محتاجة إنترنت. جرب تاني.</div>'}}
+async function pageTr(){const P=S.pc;const box=$('pgtr');box.style.display='block';box.firstChild.textContent='...';
+ try{const parts=P.text.split(/\n+/).filter(Boolean);const out=[];for(const p of parts)out.push((await tr(p,P.src,P.dst)).text);P.tr=out.join('\n');box.firstChild.textContent=P.tr;addHist(P.text.slice(0,200),P.tr.slice(0,200),P.src,P.dst)}catch(e){box.firstChild.textContent='محتاج إنترنت للترجمة'}}
+/* saved & history */
+function item(i,list,kind){const rtl=i.sl==='ar';return `<div class="item"><div class="s" dir="auto">${esc(i.s)}</div><div class="d" dir="auto" style="${i.tl==='ar'?'':'direction:ltr;text-align:left'}">${esc(i.d)}</div><div class="row"><button class="b p" onclick="say(${JSON.stringify(i.d).replace(/"/g,'&quot;')},'${i.tl}')">نطق</button><button class="b" onclick="say(${JSON.stringify(i.d).replace(/"/g,'&quot;')},'${i.tl}',.45)">بطيء ×½</button>${kind==='h'?`<button class="b" onclick="savePhrase(${JSON.stringify(i.s).replace(/"/g,'&quot;')},${JSON.stringify(i.d).replace(/"/g,'&quot;')},'${i.sl}','${i.tl}')">☆</button>`:''}<button class="b" onclick="del('${kind}',${i.t})">حذف</button></div></div>`}
+function del(k,t){if(k==='h'){hist=hist.filter(x=>x.t!==t);store.set('hist',hist)}else{saved=saved.filter(x=>x.t!==t);store.set('saved',saved)}render()}
+function vSaved(){const list=saved.filter(i=>S.grp==='الكل'||i.g===S.grp);
+ $('main').innerHTML=`<div class="chips">${['الكل',...groups].map(g=>`<button class="chip ${g===S.grp?'on':''}" onclick="S.grp=this.textContent;vSaved()">${esc(g)}</button>`).join('')}<button class="chip" onclick="ng()">+ مجموعة</button></div>`+(list.length?list.map(i=>item(i,list,'s')).join(''):'<div class="hint">مفيش جمل محفوظة لسه. احفظ من شاشة الترجمة بزرار ☆</div>')}
+function ng(){const n=prompt('اسم المجموعة');if(n&&n.trim()&&!groups.includes(n.trim())){groups.push(n.trim());store.set('groups',groups)}vSaved()}
+function vHist(){const q=S.q.toLowerCase();const list=hist.filter(h=>!q||(h.s+h.d).toLowerCase().includes(q));let last='';
+ const days=['النهاردة','امبارح'];const today=new Date().setHours(0,0,0,0);
+ $('main').innerHTML=`<input class="search" id="hq" placeholder="دوّر في الترجمات" value="${esc(S.q)}" oninput="S.q=this.value;vHistList()"><div id="hl"></div>`;vHistList()}
+function vHistList(){const q=S.q.toLowerCase();const list=hist.filter(h=>!q||(h.s+h.d).toLowerCase().includes(q));const today=new Date().setHours(0,0,0,0);let last='';
+ $('hl').innerHTML=list.length?list.map(h=>{const d=Math.round((today-new Date(h.t).setHours(0,0,0,0))/864e5);const lab=d<=0?'النهاردة':d===1?'امبارح':new Date(h.t).toLocaleDateString('ar-EG');const hd=lab!==last?`<div class="day">${lab}</div>`:'';last=lab;return hd+item(h,list,'h')}).join('')+'<div class="row" style="justify-content:center;margin:14px"><button class="b" onclick="if(confirm(\'مسح كل السجل؟\')){hist=[];store.set(\'hist\',hist);vHist()}">مسح السجل</button></div>':'<div class="hint">السجل فاضي.</div>'}
+function deco(){document.querySelectorAll('.b').forEach(b=>{const t=b.textContent;if(/بطيء|كلمة كلمة/.test(t))b.classList.add('sl');else if(/☆/.test(t))b.classList.add('pk');else if(/نسخ|مشاركة|لصق/.test(t))b.classList.add('cp');else if(/حذف|مسح|إغلاق/.test(t))b.classList.add('dl');else if(/^ترجم$|ترجمة الصفحة|تصوير/.test(t.trim()))b.classList.add('go')});
+ document.querySelectorAll('select').forEach(e=>{e.className='l-'+e.value;e.addEventListener('change',()=>e.className='l-'+e.value)})}
+new MutationObserver(deco).observe(document.getElementById('app'),{childList:true,subtree:true});
+render();deco();
+</script></body></html>
