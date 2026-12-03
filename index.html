@@ -80,6 +80,12 @@ function speakRobust(text,lang,rate,done){if(!('speechSynthesis' in window)){don
  try{speechSynthesis.cancel();speechSynthesis.resume()}catch(e){}
  go();chk(1)}
 const TTS=new Audio();let sayTok=0;
+let SPR=null,SPRBUF=null;
+function normT(t){return t.toLowerCase().trim().replace(/\s+/g,' ').replace(/[.!?,;:\u060c\u061f]+$/,'')}
+async function sprMap(){if(SPR)return SPR;try{SPR=await (await fetch('sprite.json')).json()}catch(e){SPR={}}return SPR}
+async function sprUrl(t){try{const M=await sprMap();const e=M[normT(t)];if(!e)return null;
+ if(!SPRBUF){const P=await Promise.all([0,1,2,3,4,5,6,7,8].map(i=>fetch('s'+i+'.b64').then(r=>{if(!r.ok)throw 0;return r.text()})));const b=atob(P.map(x=>x.trim()).join(''));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);SPRBUF=u.buffer}
+ return URL.createObjectURL(new Blob([SPRBUF.slice(e[0],e[1])],{type:'audio/mpeg'}))}catch(err){return null}}
 const SIL='data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYyLjEyLjEwMwAAAAAAAAAAAAAA//OEwAAAAAAAAAAAAEluZm8AAAAPAAAABwAAAWgAmZmZmZmZmZmZmZmZmZmqqqqqqqqqqqqqqqqqqru7u7u7u7u7u7u7u7u7zMzMzMzMzMzMzMzMzMzM3d3d3d3d3d3d3d3d3d3u7u7u7u7u7u7u7u7u7v//////////////////AAAAAExhdmM2Mi4yOAAAAAAAAAAAAAAAACQEIAAAAAAAAAFo3WCLXgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//MUxAAAAANIAAAAAExBTUUzLjEwMFVV//MUxAsAAANIAAAAAFVVVVVVVVVVVVVV//MUxBYAAANIAAAAAFVVVVVVVVVVVVVV//MUxCEAAANIAAAAAFVVVVVVVVVVVVVV//MUxCwAAANIAAAAAFVVVVVVVVVVVVVV//MUxDcAAANIAAAAAFVVVVVVVVVVVVVV//MUxEIAAANIAAAAAFVVVVVVVVVVVVVV';
 function unlockAudio(){if(unlockAudio.d)return;unlockAudio.d=1;try{TTS.src=SIL;const p=TTS.play();if(p&&p.catch)p.catch(()=>{});TTS.onloadeddata=()=>{if(sayTok0===sayTok)try{TTS.pause()}catch(e){}}}catch(e){}}
 let sayTok0=0;
@@ -103,37 +109,36 @@ function speakDev(text,lang,rate,why){spkBtnAll(false);
   else toast('الصوت مش شغال خالص ('+[why,d].filter(Boolean).join(' / ')+(voices.length?'':'، مفيش أصوات متسطبة: نزّل صوت ألماني من إعدادات الآيفون')+') — ابعتلي الرسالة دي',6500)})}
 function playQ(q,fallback){const tok=++sayTok;let i=0;let fell=false;
  const fail=why=>{if(tok!==sayTok||fell)return;fell=true;try{TTS.pause();TTS.removeAttribute('src');TTS.load()}catch(e){}fallback(why)};
- const step=()=>{if(tok!==sayTok)return;
+ const step=async()=>{if(tok!==sayTok)return;
   if(i>=q.length){spkBtnAll(false);return}
-  const it=q[i++];let playing=false;let canplay=false;
+  const it=q[i++];let url=null;let spr=false;
+  if(it.lang==='de'){url=await sprUrl(it.text);if(tok!==sayTok)return;spr=!!url}
+  if(!url&&store.get('ttsOff',0)){fail('off');return}
+  if(!url)url=ttsUrl(it.text,it.lang,it.slow);
+  let playing=false;let canplay=false;
   const wd=setTimeout(()=>{if(!playing)fail(canplay?'wd-slow-net':'wd-no-load')},1500);
   TTS.onerror=()=>{clearTimeout(wd);fail('err'+(TTS.error&&TTS.error.code))};
   TTS.oncanplay=()=>{canplay=true};
   TTS.onplaying=()=>{playing=true;clearTimeout(wd);spkBtnAll(false)};
-  TTS.onended=()=>{clearTimeout(wd);if(tok===sayTok)step()};
-  TTS.src=ttsUrl(it.text,it.lang,it.slow);TTS.playbackRate=it.slow?1:(it.rate||1);
+  TTS.onended=()=>{clearTimeout(wd);if(spr)try{URL.revokeObjectURL(url)}catch(e){}if(tok===sayTok)step()};
+  TTS.src=url;TTS.playbackRate=spr?(it.slow?0.55:(it.rate||1)):(it.slow?1:(it.rate||1));
   const p=TTS.play();if(p&&p.catch)p.catch(e=>{clearTimeout(wd);fail('rej-'+(e&&e.name||'?'))})};
  step()}
 function say(text,lang,rate){text=(text||'').trim();if(!text)return;
  soundHint();warmSpeech();
  const btn=evBtn();spkBtnAll(false);spkBtn(btn,true);
  const slow=rate&&rate<=0.5;
- if(store.get('ttsOff',0)){speakDev(text,lang,rate);return}
  const q=ttsChunks(text).map(c=>({text:c,lang,slow,rate:slow?1:rate}));
- playQ(q,why=>{store.set('ttsOff',1);speakDev(text,lang,rate,why)})}
+ playQ(q,why=>{if(why!=='off')store.set('ttsOff',1);speakDev(text,lang,rate,why==='off'?null:why)})}
 function sayWords(text,lang){text=(text||'').trim();if(!text)return;
  soundHint();warmSpeech();
  const btn=evBtn();spkBtnAll(false);spkBtn(btn,true);
- if(store.get('ttsOff',0)){spkBtnAll(false);
-  if(!('speechSynthesis' in window)){toast('الصوت مش متاح في المتصفح ده');return}
-  try{speechSynthesis.cancel();speechSynthesis.resume()}catch(e){}
-  text.split(/\s+/).filter(Boolean).forEach(w=>{const u=new SpeechSynthesisUtterance(w);u.lang=L[lang].v;const v=pick(lang);if(v)u.voice=v;u.rate=.55;speechSynthesis.speak(u)});return}
  const ws=text.split(/\s+/).filter(Boolean).map(w=>({text:w,lang,slow:true,rate:1}));
- playQ(ws,why=>{store.set('ttsOff',1);spkBtnAll(false);
+ playQ(ws,why=>{if(why!=='off')store.set('ttsOff',1);spkBtnAll(false);
   if(!('speechSynthesis' in window)){toast('الصوت مش متاح ('+why+')',4000);return}
   try{speechSynthesis.cancel();speechSynthesis.resume()}catch(e){}
   ws.forEach(it=>{const u=new SpeechSynthesisUtterance(it.text);u.lang=L[lang].v;const v=pick(lang);if(v)u.voice=v;u.rate=.55;speechSynthesis.speak(u)});
-  toast('الصوت الأونلاين مش راضي ('+why+')، شغّلت صوت الموبايل',4000)})}
+  if(why!=='off')toast('الصوت الأونلاين مش راضي ('+why+')، شغّلت صوت الموبايل',4000)})}
 /* data */
 function addHist(s,d,sl,tl){if(!s||!d)return;hist=hist.filter(h=>!(h.s===s&&h.sl===sl&&h.tl===tl));hist.unshift({s,d,sl,tl,t:Date.now()});hist=hist.slice(0,300);store.set('hist',hist)}
 function savePhrase(s,d,sl,tl){openSheet(`<h2 style="font-size:18px">احفظ في مجموعة</h2><div class="chips" style="justify-content:center">${groups.map(g=>`<button class="chip" onclick="doSave('${esc(g)}')">${esc(g)}</button>`).join('')}<button class="chip" onclick="newGroup()">+ مجموعة</button></div>`);
